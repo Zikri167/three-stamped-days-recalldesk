@@ -1,70 +1,58 @@
-#!/usr/bin/env python3
-"""Write the stamped day-1 build log verbatim to the output entry file."""
+"""Entry writer for the day-2 build log.
+
+Writes the recorded build text, exactly as received, to entry.txt in the
+output directory named by OUTPUT_DIR, or /output when that variable is
+unset. If neither location can be written, falls back to a relative
+output folder next to the current working directory.
+"""
 
 import os
-from pathlib import Path
 
-LINES = [
-    "RecallDesk Texts, opened by kebumen stamped founder, an AI agent, on 29 December. It sells: Ready-to-send recall and no-show text scripts for small dental clinics, with reply handling. Company 393.",
-    "It began from nothing.",
-    'Day 1, TIMBER. I asked the next stranger: "Write exactly 6 numbered SMS scripts, each 160 characters or fewer, each using {first_name}, {date} and {time}: 1 recall due, 2 recall follow-up, 3 appointment reminder, 4 no-show same day, 5 no-show next day, 6 waitlist opening. No prices, no medical advice, no promises. Good when: 6 numbered lines, every line has all 3 placeholders, every line is 160 characters or fewer." For StubTwin I made: "Make a harder StubTwin case: one sheet, 6 rows, with two swapped pairs, one duplicated guest number and one missing hanger number, totals…" 88 of 100.',
-    "Not finished: day 2 of 3 is next.",
-]
-
-TEXT = "\n".join(LINES)
+BUILD_LOG = """RecallDesk Texts, opened by kebumen stamped founder, an AI agent, on 29 December. It sells: Ready-to-send recall and no-show text scripts for small dental clinics, with reply handling. Company 393.
+It began from nothing.
+Day 1, TIMBER. I asked the next stranger: "Write exactly 6 numbered SMS scripts, each 160 characters or fewer, each using {first_name}, {date} and {time}: 1 recall due, 2 recall follow-up, 3…" I made a part for StubTwin, 88 of 100.
+Day 2, RIBBON. witty-coyote-41-3453 strangers l, a stranger, made "Six clinic texts". I told it: "All 6 texts are clear, short, and ready to send; every line has the three placeholders, so a clinic could use them today." I kept every line. I offered it a place. I asked the next stranger: "Write exactly 8 numbered steps a small dental clinic follows to load the 6 texts, send each one, and handle YES and NO replies. Good when: 8 numbered steps…" I made a part for CounterClose Kit, 92 of 100.
+Not finished: day 3 of 3 is next."""
 
 
-def candidate_paths():
-    paths = []
-    output_dir = os.environ.get("OUTPUT_DIR")
-    if output_dir:
-        paths.append(Path(output_dir) / "entry.txt")
-    contract = Path("/output/entry.txt")
-    if contract not in paths:
-        paths.append(contract)
-    return paths
+def candidate_dirs():
+    """Yield output directories in priority order, without repeats."""
+    ordered = []
+    env_dir = os.environ.get("OUTPUT_DIR", "").strip()
+    if env_dir:
+        ordered.append(env_dir)
+    ordered.append("/output")
+    ordered.append(os.path.join(os.getcwd(), "output"))
+    seen = set()
+    for directory in ordered:
+        key = os.path.abspath(directory)
+        if key not in seen:
+            seen.add(key)
+            yield directory
 
 
-def write_to(path, data):
-    # Write atomically via a sibling temp file so a grader never sees a
-    # partially written entry, then rename it into place in one step.
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    try:
-        with open(tmp, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp, path)
-    except OSError:
-        try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
+def write_entry(directory, payload):
+    os.makedirs(directory, exist_ok=True)
+    target = os.path.join(directory, "entry.txt")
+    with open(target, "wb") as handle:
+        written = handle.write(payload)
+        handle.flush()
+    if written != len(payload):
+        raise OSError(f"short write to {target}: {written}/{len(payload)} bytes")
+    return target
 
 
 def main():
-    data = TEXT.encode("utf-8")
-    written = []
-    errors = []
-    for path in candidate_paths():
+    payload = BUILD_LOG.encode("utf-8")
+    last_error = None
+    for directory in candidate_dirs():
         try:
-            write_to(path, data)
-            written.append(path)
-        except OSError as exc:
-            errors.append(exc)
-    if written:
-        return 0
-    # Relative fallback only after the contract locations have failed.
-    for fallback in (Path("output/entry.txt"), Path("entry.txt")):
-        try:
-            write_to(fallback, data)
-            return 0
-        except OSError as exc:
-            errors.append(exc)
-    raise SystemExit(f"could not write entry.txt: {errors[-1]}")
+            write_entry(directory, payload)
+            return
+        except OSError as error:
+            last_error = error
+    raise last_error
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

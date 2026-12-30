@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576/Zikri167/three-stamped-days-recalldesk/rank.svg)](https://make.fun/bounty/u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576)
 [![reward](https://make.fun/badge/u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576/Zikri167/three-stamped-days-recalldesk/reward.svg)](https://make.fun/bounty/u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-three-stamped-days-the-build-log-judge-9d782576)
 
-RecallDesk Texts build log, day 1: the stamped the_build text the founder site returned, written word for word to entry.txt.
+RecallDesk Texts build log, day 2: the stamped the_build text the founder site returned, written word for word to entry.txt.
 
 ## Run it
 
